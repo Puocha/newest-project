@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trading UI</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              mint: '#DDF4E7',
+              leaf: '#67C090',
+              teal: '#26667F',
+              navy: '#124170'
+            },
+            boxShadow: {
+              card: '0 10px 25px -5px rgba(18, 65, 112, 0.15), 0 8px 10px -6px rgba(18, 65, 112, 0.10)'
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      /* Smooth fonts */
+      body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    </style>
+  </head>
+  <body class="min-h-screen bg-mint text-navy">
+    <!-- Sticky Navbar -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-teal/10">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3">
+        <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <!-- Left: Credentials + Connect -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full md:max-w-3xl">
+            <label class="flex items-center gap-2">
+              <span class="text-xs sm:text-sm font-medium text-navy/80">API Key</span>
+              <input id="apiKey" type="password" placeholder="Enter API Key" class="w-full rounded-lg border border-teal/20 bg-mint/50 px-3 py-1.5 text-navy placeholder-navy/40 focus:outline-none focus:ring-2 focus:ring-leaf/60 focus:border-leaf/60" />
+            </label>
+            <label class="flex items-center gap-2">
+              <span class="text-xs sm:text-sm font-medium text-navy/80">App ID</span>
+              <input id="appId" type="text" placeholder="Enter App ID" class="w-full rounded-lg border border-teal/20 bg-mint/50 px-3 py-1.5 text-navy placeholder-navy/40 focus:outline-none focus:ring-2 focus:ring-leaf/60 focus:border-leaf/60" />
+            </label>
+            <div class="flex items-end">
+              <button id="connectBtn" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-leaf text-white font-medium text-sm px-3 py-1.5 shadow hover:brightness-95 active:brightness-90 transition">
+                <span class="h-2.5 w-2.5 rounded-full bg-white/80 shadow-sm"></span>
+                <span>Connect</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Balances -->
+          <div class="grid grid-cols-2 gap-3 w-full md:w-auto md:min-w-[320px]">
+            <label class="flex items-center gap-2">
+              <span class="text-xs sm:text-sm font-medium text-navy/80">Actual Balance</span>
+              <input id="actualBalance" type="text" placeholder="0.00" readonly class="w-full rounded-lg border border-teal/20 bg-mint/40 px-3 py-1.5 text-navy placeholder-navy/40 focus:outline-none" />
+            </label>
+            <label class="flex items-center gap-2">
+              <span class="text-xs sm:text-sm font-medium text-navy/80">Points Balance</span>
+              <input id="pointsBalance" type="number" value="50" class="w-full rounded-lg border border-teal/20 bg-mint/40 px-3 py-1.5 text-navy placeholder-navy/40 focus:outline-none" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- Live Data Card -->
+      <section class="bg-white rounded-xl shadow-card border border-teal/10 p-4 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-semibold text-navy">Live Data</h2>
+          <span class="text-xs px-2 py-1 rounded-full bg-teal/10 text-teal font-medium">streaming</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <label class="flex flex-col">
+            <span class="text-sm font-medium text-navy/80 mb-1">Market</span>
+            <select id="market" class="w-full rounded-lg border border-teal/20 bg-mint/40 px-3 py-2 text-navy focus:outline-none focus:ring-2 focus:ring-leaf/60">
+              <option>Synthetic Index</option>
+              <option>Forex</option>
+              <option>Crypto</option>
+              <option>Commodities</option>
+            </select>
+          </label>
+          <label class="flex flex-col">
+            <span class="text-sm font-medium text-navy/80 mb-1">Price</span>
+            <input id="price" type="text" placeholder="—" readonly class="w-full rounded-lg border border-teal/20 bg-mint/40 px-3 py-2 text-navy placeholder-navy/40" />
+          </label>
+          <label class="flex flex-col">
+            <span class="text-sm font-medium text-navy/80 mb-1">Last Digit</span>
+            <input id="lastDigit" type="text" placeholder="—" readonly class="w-full rounded-lg border border-teal/20 bg-mint/40 px-3 py-2 text-navy placeholder-navy/40" />
+          </label>
+        </div>
+      </section>
+
+      <!-- Trading Cards Row -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Actual Trading -->
+        <div class="bg-white rounded-xl shadow-card border border-teal/10 p-4 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Actual Trading</h3>
+            <span class="text-xs px-2 py-1 rounded-full bg-navy/10 text-navy font-medium">live</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+            <label class="flex flex-col">
+              <span class="text-sm font-medium text-navy/80 mb-1">Stake</span>
+              <input id="actualTradeStake" type="number" placeholder="e.g. 10.00" class="w-full rounded-lg border border-teal/20 bg-white px-3 py-2 text-navy placeholder-navy/40" />
+            </label>
+            <label class="flex flex-col">
+              <span class="text-sm font-medium text-navy/80 mb-1">Target Profit</span>
+              <input id="actualTargetProfit" type="number" placeholder="e.g. 5.00" class="w-full rounded-lg border border-teal/20 bg-white px-3 py-2 text-navy placeholder-navy/40" />
+            </label>
+            <label class="flex flex-col">
+              <span class="text-sm font-medium text-navy/80 mb-1">Stop Loss</span>
+              <input id="actualStopLoss" type="number" placeholder="e.g. 2.50" class="w-full rounded-lg border border-teal/20 bg-white px-3 py-2 text-navy placeholder-navy/40" />
+            </label>
+          </div>
+          <div class="flex items-center gap-3 mb-3 text-xs">
+            <span class="inline-flex items-center gap-1 rounded-full bg-mint/60 text-navy px-2 py-1 border border-teal/20">
+              <span class="h-1.5 w-1.5 rounded-full bg-leaf"></span>
+              <span>Streak < 2:</span>
+              <strong id="streakBelow2" class="font-semibold">0</strong>
+            </span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-mint/60 text-navy px-2 py-1 border border-teal/20">
+              <span class="h-1.5 w-1.5 rounded-full bg-teal"></span>
+              <span>Streak > 7:</span>
+              <strong id="streakAbove7" class="font-semibold">0</strong>
+            </span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-2 gap-3">
+            <button id="btnActualOver1Normal" class="trade-btn w-full rounded-lg bg-leaf text-white font-semibold px-4 py-3 shadow hover:brightness-95 active:brightness-90 transition">Over 1 Normal</button>
+            <button id="btnActualUnder8Normal" class="trade-btn w-full rounded-lg bg-leaf text-white font-semibold px-4 py-3 shadow hover:brightness-95 active:brightness-90 transition">Under 8 Normal</button>
+            <button id="btnActualOver1Pattern" class="trade-btn w-full rounded-lg bg-teal text-white font-semibold px-4 py-3 shadow hover:brightness-95 active:brightness-90 transition">Over 1 Pattern</button>
+            <button id="btnActualUnder8Pattern" class="trade-btn w-full rounded-lg bg-teal text-white font-semibold px-4 py-3 shadow hover:brightness-95 active:brightness-90 transition">Under 8 Pattern</button>
+          </div>
+        </div>
+
+        <!-- Points Trading -->
+        <div class="bg-white rounded-xl shadow-card border border-teal/10 p-4 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Points Trading</h3>
+            <span class="text-xs px-2 py-1 rounded-full bg-navy/10 text-navy font-medium">simulated</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+            <label class="flex flex-col">
+              <span class="text-sm font-medium text-navy/80 mb-1">Stake</span>
+              <input id="pointsTradeStake" type="number" placeholder="e.g. 10" class="w-full rounded-lg border border-teal/20 bg-white px-3 py-2 text-navy placeholder-navy/40" />
+            </label>
+            <label class="flex flex-col">
+              <span class="text-sm font-medium text-navy/80 mb-1">Target Profit</span>
+              <input id="pointsTargetProfit" type="number" placeholder="e.g. 5" class="w-full rounded-lg border border-teal/20 bg-white px-3 py-2 text-navy placeholder-navy/40" />
+            </label>
+            <label class="flex flex-col">
+              <span class="text-sm font-medium text-navy/80 mb-1">Stop Loss</span>
+              <input id="pointsStopLoss" type="number" placeholder="e.g. 2" class="w-full rounded-lg border border-teal/20 bg-white px-3 py-2 text-navy placeholder-navy/40" />
+            </label>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-2 gap-3">
+            <button class="trade-btn w-full rounded-lg bg-leaf text-white font-semibold px-4 py-3 shadow hover:brightness-95 active:brightness-90 transition">Over 1 Normal</button>
+            <button class="trade-btn w-full rounded-lg bg-leaf text-white font-semibold px-4 py-3 shadow hover:brightness-95 active:brightness-90 transition">Under 8 Normal</button>
+            <button class="trade-btn w-full rounded-lg bg-teal text-white font-semibold px-4 py-3 shadow hover:brightness-95 active:brightness-90 transition">Over 1 Pattern</button>
+            <button class="trade-btn w-full rounded-lg bg-teal text-white font-semibold px-4 py-3 shadow hover:brightness-95 active:brightness-90 transition">Under 8 Pattern</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Logs and Results Row -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Logging Window -->
+        <div class="bg-white rounded-xl shadow-card border border-teal/10 p-4 sm:p-6 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Logging Window</h3>
+            <button id="clearLogs" class="text-sm text-teal hover:underline">Clear</button>
+          </div>
+          <div id="logContainer" class="flex-1 min-h-[220px] max-h-[300px] overflow-auto rounded-lg border border-teal/20 bg-mint/40 p-3 text-sm leading-6 text-navy/90">
+            <!-- Logs will appear here -->
+          </div>
+        </div>
+
+        <!-- Trade Results -->
+        <div class="bg-white rounded-xl shadow-card border border-teal/10 p-4 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Trade Results</h3>
+            <div class="text-sm text-navy/70">Summary</div>
+          </div>
+          <div class="overflow-x-auto max-h-72 overflow-y-auto">
+            <table class="min-w-full text-left border-separate border-spacing-y-2">
+              <thead>
+                <tr class="text-xs uppercase tracking-wide text-navy/60">
+                  <th class="px-3 py-2">Trade Type</th>
+                  <th class="px-3 py-2">Entry Price</th>
+                  <th class="px-3 py-2">Exit Price</th>
+                  <th class="px-3 py-2">Profit/Loss</th>
+                </tr>
+              </thead>
+              <tbody id="resultsBody">
+                <!-- Dynamic rows go here -->
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="3" class="px-3 py-3 text-sm font-semibold text-navy/80">Overall Profit/Loss</td>
+                  <td id="overallPnL" class="px-3 py-3 text-sm font-bold text-leaf">0.00</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Basic Interactions (placeholder for future logic) -->
+    <script>
+      const connectBtn = document.getElementById('connectBtn');
+      let isConnected = false;
+
+      connectBtn.addEventListener('click', () => {
+        isConnected = !isConnected;
+        connectBtn.querySelector('span + span').textContent = isConnected ? 'Disconnect' : 'Connect';
+        connectBtn.classList.toggle('bg-leaf', !isConnected);
+        connectBtn.classList.toggle('bg-navy', isConnected);
+      });
+
+      const clearLogsBtn = document.getElementById('clearLogs');
+      const logContainer = document.getElementById('logContainer');
+      clearLogsBtn.addEventListener('click', () => {
+        logContainer.innerHTML = '';
+      });
+
+      // Demo styling for table rows when data added later
+      const resultsBody = document.getElementById('resultsBody');
+      const addRow = (type, entry, exit, pnl) => {
+        const tr = document.createElement('tr');
+        tr.className = 'bg-mint/40';
+        tr.innerHTML = `
+          <td class="px-3 py-2 rounded-l-md">${type}</td>
+          <td class="px-3 py-2">${entry}</td>
+          <td class="px-3 py-2">${exit}</td>
+          <td class="px-3 py-2 rounded-r-md ${pnl >= 0 ? 'text-leaf' : 'text-red-600'}">${pnl.toFixed ? pnl.toFixed(2) : pnl}</td>
+        `;
+        resultsBody.appendChild(tr);
+      };
+      // Example placeholder entries (commented out)
+      // addRow('Over 1 Normal', '100.00', '101.25', 1.25);
+      // addRow('Under 8 Pattern', '99.50', '98.75', -0.75);
+    </script>
+    <!-- App Scripts -->
+    <script src="points.js"></script>
+    <script src="ws.js"></script>
+    <script src="trading.js"></script>
+    <script src="pattern_trading.js"></script>
+  </body>
+  </html>
+
